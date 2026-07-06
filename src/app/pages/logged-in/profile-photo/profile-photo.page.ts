@@ -15,6 +15,7 @@ import { Candidate } from 'src/app/models/candidate';
 import { AccountService } from 'src/app/providers/logged-in/account.service';
 import { TranslateLabelService } from 'src/app/providers/translate-label.service';
 import { AwsService } from 'src/app/providers/logged-in/aws.service';
+import { AuthService } from 'src/app/providers/auth.service';
 import { SentryErrorhandlerService } from 'src/app/providers/sentry.errorhandler.service';
 import { CameraService } from 'src/app/providers/logged-in/camera.service';
 // components
@@ -60,6 +61,7 @@ export class ProfilePhotoPage implements OnInit {
     public modalCtrl: ModalController,
     public accountService: AccountService,
     public awsService: AwsService,
+    public authService: AuthService,
     public sentryService: SentryErrorhandlerService,
     public translateService: TranslateLabelService,
     public analyticsService: AnalyticsService,
@@ -83,12 +85,25 @@ export class ProfilePhotoPage implements OnInit {
    * initialize form
    */
   _initForm() {
-    const photo_path = this.candidate.candidate_personal_photo ? this.awsService.cloudinaryUrl + 'candidate-photo/' + this.candidate.candidate_personal_photo : '';
+    const photo_path = this.awsService.getCandidatePersonalPhotoUrl(this.candidate) || '';
 
     this.form = this._fb.group({
       personal_photo_path: [photo_path, Validators.required],
       personal_photo: [this.candidate.candidate_personal_photo, Validators.required]
     });
+  }
+
+  private _persistCandidatePhoto() {
+    if (!this.authService.isLogin) {
+      return;
+    }
+
+    if (this.authService.candidate) {
+      this.authService.candidate.candidate_personal_photo = this.candidate.candidate_personal_photo;
+      this.authService.candidate.candidate_personal_photo_url = this.candidate.candidate_personal_photo_url;
+    }
+
+    this.authService.saveLoggedInUser();
   }
 
   /**
@@ -132,8 +147,10 @@ export class ProfilePhotoPage implements OnInit {
     this.form.updateValueAndValidity();
 
     this.candidate.candidate_personal_photo = null;
+    this.candidate.candidate_personal_photo_url = null;
 
     const removePhotoSubscription = this.accountService.removePhoto().subscribe(() => {
+      this._persistCandidatePhoto();
       removePhotoSubscription.unsubscribe();
     });
   }
@@ -434,6 +451,8 @@ export class ProfilePhotoPage implements OnInit {
 
       } else {
         this.candidate.candidate_personal_photo = response.candidate_personal_photo;
+        this.candidate.candidate_personal_photo_url = response.candidate_personal_photo_url;
+        this._persistCandidatePhoto();
         this.dismiss();
       }
 

@@ -38,6 +38,31 @@ export class AwsService {
      //   this.initAwsService();
     }
 
+    getCandidatePersonalPhotoUrl(candidate: {
+        candidate_personal_photo?: string | null;
+        candidate_personal_photo_url?: string | null;
+    } | null | undefined): string | null {
+        if (!candidate) {
+            return null;
+        }
+
+        if (candidate.candidate_personal_photo_url) {
+            return candidate.candidate_personal_photo_url;
+        }
+
+        const photo = candidate.candidate_personal_photo;
+
+        if (photo && !photo.includes('/')) {
+            return this.cloudinaryUrl + 'candidate-photo/' + photo;
+        }
+
+        return null;
+    }
+
+    hasCandidatePersonalPhoto(candidate: any): boolean {
+        return !!this.getCandidatePersonalPhotoUrl(candidate);
+    }
+
     /**
      * get temp aws access/ todo: can also get authorised link  
      * @returns 

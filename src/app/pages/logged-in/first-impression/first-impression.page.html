@@ -40,7 +40,7 @@
         <ion-label>
           <small>{{ "Personal Photo" | translate }}</small>
           <span *ngIf="!candidate.candidate_personal_photo">{{ "Make sure to look professional" | translate }}</span>
-          <img width="126" (error)="onPhotoError()" *ngIf="candidate.candidate_personal_photo" src="{{ awsService.cloudinaryUrl + 'candidate-photo/' + candidate.candidate_personal_photo }}" />
+          <img width="126" (error)="onPhotoError()" *ngIf="awsService.hasCandidatePersonalPhoto(candidate) && !photoLoadFailed" [src]="awsService.getCandidatePersonalPhotoUrl(candidate)" />
         </ion-label>
       </ion-item>
       

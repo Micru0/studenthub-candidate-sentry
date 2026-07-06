@@ -27,6 +27,8 @@ export class FirstImpressionPage implements OnInit {
 
   public candidate: Candidate;
 
+  public photoLoadFailed = false;
+
   public loading: boolean = false;
 
   constructor(
@@ -59,6 +61,7 @@ export class FirstImpressionPage implements OnInit {
 
     this.accountService.profile().subscribe(async res => {
       this.candidate = res;
+      this.photoLoadFailed = false;
     });
   }
 
@@ -164,6 +167,7 @@ export class FirstImpressionPage implements OnInit {
       }
     });
     modal.onDidDismiss().then(e => {
+      this.photoLoadFailed = false;
 
       if (!e.data || e.data.from != 'native-back-btn') {
         window['history-back-from'] = 'onDidDismiss';
@@ -216,7 +220,7 @@ export class FirstImpressionPage implements OnInit {
   }
   
   onPhotoError() {
-    this.candidate.candidate_personal_photo = null;
+    this.photoLoadFailed = true;
   }
   
   dismiss() {

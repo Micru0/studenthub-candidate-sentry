@@ -60,6 +60,8 @@ export class ProfilePage implements OnInit {
 
   public candidate: Candidate;
 
+  public photoLoadFailed = false;
+
   public pendingFields = '';
 
   public borderLimit;
@@ -254,6 +256,7 @@ export class ProfilePage implements OnInit {
     this.accountService.profile().subscribe(res => {
 
       this.candidate = res;
+      this.photoLoadFailed = false;
 
       //if video not processed keep pinging server
 
@@ -393,7 +396,7 @@ export class ProfilePage implements OnInit {
   }
 
   onPhotoError() {
-    this.candidate.candidate_personal_photo = null;
+    this.photoLoadFailed = true;
   }
 
   /**
@@ -638,6 +641,7 @@ export class ProfilePage implements OnInit {
       }
     });
     modal.onDidDismiss().then(e => {
+      this.photoLoadFailed = false;
 
       if (!e.data || e.data.from != 'native-back-btn') {
         window['history-back-from'] = 'onDidDismiss';
